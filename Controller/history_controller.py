@@ -1,7 +1,7 @@
 from . import client_controller
 from . import market_controller as market
 from Models.product import Product
-from datetime import datetime as fucking_date
+from datetime import datetime as dt
 import datetime
 import pandas as pd
 from ta import add_all_ta_features
@@ -35,20 +35,20 @@ def get_data_for_timespan(start: datetime, end: datetime, product):
     for i in range(0, len(data)):
         try:
             # check if wanted_dates is more than a half day below and upgrade accordingly
-            while fucking_date.fromtimestamp(wanted_dates[wanted_index])<fucking_date.fromtimestamp(data[i]['Timestamp'])-datetime.timedelta(0.5):
+            while dt.fromtimestamp(wanted_dates[wanted_index])<dt.fromtimestamp(data[i]['Timestamp'])-datetime.timedelta(0.5):
                 wanted_index+=1
-            if abs((fucking_date.fromtimestamp(data[i]['Timestamp']) - fucking_date.fromtimestamp(
+            if abs((dt.fromtimestamp(data[i]['Timestamp']) - dt.fromtimestamp(
                     wanted_dates[wanted_index])).total_seconds()) < 43200:
                 dates.append(data[i])
                 wanted_dates.pop(wanted_index)
         except Exception as e:
             pass
-    # if fucking_date.fromtimestamp(dates[-1]['Timestamp']).date()==fucking_date.fromtimestamp(wanted_dates[0]).date():
+    # if dt.fromtimestamp(dates[-1]['Timestamp']).date()==dt.fromtimestamp(wanted_dates[0]).date():
     #     wanted_dates.pop(0)
 
-    if len(wanted_dates) == 1 and fucking_date.fromtimestamp(wanted_dates[0]).date() == fucking_date.today().date() \
-            or len(dates)>0 and (fucking_date.now().date() - fucking_date.fromtimestamp(dates[-1]['Timestamp']).date()).days == 1 \
-            and end.date() == fucking_date.today().date():
+    if len(wanted_dates) == 1 and dt.fromtimestamp(wanted_dates[0]).date() == dt.today().date() \
+            or len(dates)>0 and (dt.now().date() - dt.fromtimestamp(dates[-1]['Timestamp']).date()).days == 1 \
+            and end.date() == dt.today().date():
         today = client.get_product_24hr_stats(product.id)
         parsed_today = {
 
@@ -67,10 +67,10 @@ def get_data_for_timespan(start: datetime, end: datetime, product):
         return dates
     else:
         for i in range(0, wanted_dates.__len__()):
-            wanted_dates[i] = fucking_date.fromtimestamp(wanted_dates[i]).date()
+            wanted_dates[i] = dt.fromtimestamp(wanted_dates[i]).date()
         # TODO get still needed data from client
         data = []
-        if wanted_dates[-1] == fucking_date.now().date():
+        if wanted_dates[-1] == dt.now().date():
             wanted_dates.pop(-1)
             data.append(client.get_product_24hr_stats(product.id))
         data.extend(client.get_product_historic_rates(product.id, start=wanted_dates[0], end=wanted_dates[-1],
@@ -140,8 +140,8 @@ def get_data_for_timespan(start: datetime, end: datetime, product):
 def calculate_indicators(product: Product, **kwargs):
     try:
         days = 60
-        better_start_date = fucking_date.now() - datetime.timedelta(days)
-        better_end_date = fucking_date.now()
+        better_start_date = dt.now() - datetime.timedelta(days)
+        better_end_date = dt.now()
         shortened_better_data = get_data_for_timespan(better_start_date, better_end_date, product)
 
         # IMPORTANT TODO CALCULATE DATA FOR EVERY POSSIBLE RELATION IN A 3DIMENSIONAL ARRAY7
@@ -173,12 +173,12 @@ def get_history(f=calculate_indicators, **kwargs):
             else:
                 p_history = []
             try:
-                start_date = (fucking_date.now() - datetime.timedelta(300)
-                              if len(p_history) == 0 else fucking_date.fromtimestamp(p_history[0]["data"][-1]['Timestamp']))
+                start_date = (dt.now() - datetime.timedelta(300)
+                              if len(p_history) == 0 else dt.fromtimestamp(p_history[0]["data"][-1]['Timestamp']))
                 end_date = start_date + datetime.timedelta(0, granularity * 299)
                 # calculate statistics for wanted data
-                if (start_date > fucking_date.now() - datetime.timedelta(
-                        1) or end_date > fucking_date.now() - datetime.timedelta(1)
+                if (start_date > dt.now() - datetime.timedelta(
+                        1) or end_date > dt.now() - datetime.timedelta(1)
                         or kwargs.get("start_early")):
                     try:
                         f(product=product, **kwargs)

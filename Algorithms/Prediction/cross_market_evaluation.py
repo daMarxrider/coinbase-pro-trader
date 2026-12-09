@@ -2,7 +2,7 @@ import sys
 import linecache
 from Controller import history_controller as history
 import statistics
-from datetime import timedelta, datetime as fucking_date
+from datetime import timedelta, datetime as dt
 from Controller import market_controller as market
 
 evaluated_products = []
@@ -20,7 +20,7 @@ def setup():
         try:
             products=market.products
             product_history = history.product_history
-            if any(x['data'][-1][0] >= (fucking_date.now()-timedelta(1)).timestamp() for x in product_history):
+            if any(x['data'][-1][0] >= (dt.now()-timedelta(1)).timestamp() for x in product_history):
                 for p_history in product_history:
                     try:
                         if len([x for x in evaluated_products if x.id == p_history['id']]) == 0:

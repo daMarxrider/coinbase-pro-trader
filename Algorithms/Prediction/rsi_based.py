@@ -1,7 +1,7 @@
 
 from Models.product import Product
 
-from datetime import datetime as fucking_date
+from datetime import datetime as dt
 import datetime
 import time
 import statistics
@@ -16,8 +16,8 @@ from ta.momentum import rsi
 def calculate_rsi(product,**kwargs):
     shortened_mfi = []
     days = 14
-    better_start_date = fucking_date.now() - datetime.timedelta(days)
-    better_end_date = fucking_date.now()
+    better_start_date = dt.now() - datetime.timedelta(days)
+    better_end_date = dt.now()
     shortened_mfi = client.get_product_historic_rates(
         product.id, start=better_start_date, end=better_end_date, granularity=86400)
     shortened_mfi.reverse()

@@ -2,7 +2,7 @@ import cbpro
 import websocket
 import _thread as thread
 import json
-from Controller import fuck_json
+from Controller import json_utils
 from Models.product import Product
 from Models.transaction import Transaction
 
@@ -43,7 +43,7 @@ def on_open(ws):
 
     def run(*args):
         body = {'type': 'subscribe', 'product_ids': [x.id for x in products], 'channels': [{'name': 'ticker'}]}
-        ws.send(fuck_json.to_json(body))
+        ws.send(json_utils.to_json(body))
         # #time.sleep(1)
         # ws.close()
         print("thread terminating...")
